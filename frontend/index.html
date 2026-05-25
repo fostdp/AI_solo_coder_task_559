@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>摩擦发光材料应力光模拟 - 应力陷阱耦合</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 320px 1fr 300px;
+            gap: 20px;
+            padding: 20px;
+            height: 100vh;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .panel h2 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #4fc3f7;
+            padding-bottom: 10px;
+        }
+
+        .canvas-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #mainCanvas {
+            border: 2px solid #4fc3f7;
+            border-radius: 10px;
+            background: #0a0a1a;
+            cursor: crosshair;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+        }
+
+        .control-group .value {
+            text-align: right;
+            font-size: 12px;
+            color: #4fc3f7;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .status-display {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .instructions {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        .snapshot-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .snapshot-item {
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #4fc3f7;
+            background: transparent;
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: #4fc3f7;
+            color: #1a1a2e;
+        }
+
+        .trap-visualization {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .trap-level {
+            margin-bottom: 12px;
+        }
+
+        .trap-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        .trap-bar-container {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .trap-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .trap-bar.shallow {
+            background: linear-gradient(90deg, #00bfff, #87ceeb);
+        }
+
+        .trap-bar.medium {
+            background: linear-gradient(90deg, #00ff7f, #98fb98);
+        }
+
+        .trap-bar.deep {
+            background: linear-gradient(90deg, #ff6b6b, #ee9a49);
+        }
+
+        .coupling-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(79, 195, 247, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid #4fc3f7;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .spectrum-legend {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 10px;
+            font-size: 11px;
+        }
+
+        .spectrum-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .spectrum-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <h2>⚙️ 材料参数</h2>
+            
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="friction">摩擦</button>
+                <button class="mode-btn" data-mode="impact">冲击</button>
+            </div>
+
+            <div class="control-group">
+                <label>压电系数</label>
+                <input type="range" id="piezoCoeff" min="0.1" max="10" step="0.1" value="2.5">
+                <div class="value" id="piezoValue">2.5</div>
+            </div>
+
+            <div class="control-group">
+                <label>陷阱密度</label>
+                <input type="range" id="trapDensity" min="0.1" max="5" step="0.1" value="1.5">
+                <div class="value" id="trapValue">1.5</div>
+            </div>
+
+            <div class="control-group">
+                <label>释放速率</label>
+                <input type="range" id="releaseRate" min="0.1" max="3" step="0.1" value="0.8">
+                <div class="value" id="releaseValue">0.8</div>
+            </div>
+
+            <div class="control-group">
+                <label>量子效率</label>
+                <input type="range" id="quantumEff" min="0.1" max="1" step="0.05" value="0.6">
+                <div class="value" id="quantumValue">0.6</div>
+            </div>
+
+            <div class="control-group">
+                <label>应力-陷阱耦合强度</label>
+                <input type="range" id="stressCoupling" min="0" max="2" step="0.1" value="0.5">
+                <div class="value" id="couplingValue">0.5</div>
+            </div>
+
+            <button class="btn" id="saveParams">保存参数</button>
+            <button class="btn" id="takeSnapshot">拍摄快照</button>
+
+            <div class="coupling-info">
+                <strong>💡 物理模型说明：</strong><br>
+                • <span style="color:#00bfff">浅陷阱</span>：快速释放，响应高应力<br>
+                • <span style="color:#00ff7f">中陷阱</span>：常规释放，主导发光<br>
+                • <span style="color:#ff6b6b">深陷阱</span>：缓慢释放，需高压电离<br>
+                • 应力增强捕获截面和电子释放
+            </div>
+
+            <div class="instructions">
+                <p><strong>操作说明：</strong></p>
+                <p>• 摩擦模式：拖动鼠标模拟摩擦</p>
+                <p>• 冲击模式：点击模拟冲击</p>
+                <p>• 观察发光颜色随陷阱能级变化</p>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <h1 style="margin-bottom: 20px;">💎 应力-陷阱耦合模拟</h1>
+            <canvas id="mainCanvas" width="600" height="500"></canvas>
+            
+            <div class="spectrum-legend">
+                <div class="spectrum-item">
+                    <div class="spectrum-dot" style="background:#00bfff"></div>
+                    <span>浅陷阱 (蓝光)</span>
+                </div>
+                <div class="spectrum-item">
+                    <div class="spectrum-dot" style="background:#00ff7f"></div>
+                    <span>中陷阱 (绿光)</span>
+                </div>
+                <div class="spectrum-item">
+                    <div class="spectrum-dot" style="background:#ff6b6b"></div>
+                    <span>深陷阱 (红光)</span>
+                </div>
+            </div>
+
+            <div class="status-display">
+                <div class="status-item">
+                    <span>当前应力:</span>
+                    <span id="currentStress">0 MPa</span>
+                </div>
+                <div class="status-item">
+                    <span>发光强度:</span>
+                    <span id="lightIntensity">0 cd/m²</span>
+                </div>
+                <div class="status-item">
+                    <span>平均陷阱填充:</span>
+                    <span id="trapFill">0%</span>
+                </div>
+            </div>
+
+            <div class="trap-visualization">
+                <h4 style="margin-bottom: 10px; text-align: center;">📊 各能级陷阱填充状态</h4>
+                
+                <div class="trap-level">
+                    <div class="trap-label">
+                        <span style="color:#00bfff">浅陷阱 (E=0.3eV)</span>
+                        <span id="shallowPercent">0%</span>
+                    </div>
+                    <div class="trap-bar-container">
+                        <div class="trap-bar shallow" id="shallowBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="trap-level">
+                    <div class="trap-label">
+                        <span style="color:#00ff7f">中陷阱 (E=0.6eV)</span>
+                        <span id="mediumPercent">0%</span>
+                    </div>
+                    <div class="trap-bar-container">
+                        <div class="trap-bar medium" id="mediumBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="trap-level">
+                    <div class="trap-label">
+                        <span style="color:#ff6b6b">深陷阱 (E=1.0eV)</span>
+                        <span id="deepPercent">0%</span>
+                    </div>
+                    <div class="trap-bar-container">
+                        <div class="trap-bar deep" id="deepBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>📸 发光快照</h2>
+            <button class="btn" id="loadSnapshots">刷新快照列表</button>
+            <div class="snapshot-list" id="snapshotList">
+                <div class="snapshot-item">暂无快照</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="simulation.js"></script>
+</body>
+</html>

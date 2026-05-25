@@ -1,0 +1,128 @@
+{
+  "mechanics_params": [],
+  "light_snapshots": [
+    {
+      "id": 1778982861009,
+      "stress_x": 123.45,
+      "stress_y": 61.73,
+      "stress_z": 37.04,
+      "light_intensity": 456.78,
+      "emission_pattern": "[{\"i\":0,\"j\":0,\"stress\":1,\"emission\":0.5}]",
+      "quantitative_stats": {
+        "stress": {
+          "mean": 1,
+          "max": 1,
+          "min": 1
+        },
+        "emission": {
+          "mean": 0.5,
+          "max": 0.5,
+          "min": 0.5
+        },
+        "hotspot_count": 1,
+        "uniformity": 1
+      },
+      "timestamp": "2026-05-17T01:54:21.009Z"
+    },
+    {
+      "stress_x": 123.45,
+      "stress_y": 61.73,
+      "stress_z": 37.04,
+      "light_intensity": 456.78,
+      "emission_pattern": [
+        {
+          "i": 0,
+          "j": 0,
+          "stress": 1,
+          "emission": 0.5,
+          "emission_spectrum": {
+            "shallow": 0.2,
+            "medium": 0.2,
+            "deep": 0.1
+          }
+        }
+      ],
+      "quantitative_stats": {
+        "stress": {
+          "mean": 1,
+          "max": 1,
+          "min": 1,
+          "variance": 0
+        },
+        "emission": {
+          "mean": 0.5,
+          "max": 0.5,
+          "min": 0.5,
+          "variance": 0,
+          "spectrum": {
+            "shallow_mean": 0.2,
+            "medium_mean": 0.2,
+            "deep_mean": 0.1
+          }
+        },
+        "hotspot_count": 1,
+        "uniformity": 0.95,
+        "trap_distribution": {
+          "shallow": 30,
+          "medium": 50,
+          "deep": 20
+        },
+        "coupling_params": {
+          "stress_coupling": 0.5,
+          "ionization_threshold": 2
+        }
+      },
+      "timestamp": "2026-05-17T02:02:56.463Z"
+    },
+    {
+      "stress_x": 123.45,
+      "stress_y": 61.73,
+      "stress_z": 37.04,
+      "light_intensity": 456.78,
+      "emission_pattern": [
+        {
+          "i": 0,
+          "j": 0,
+          "stress": 1,
+          "emission": 0.5,
+          "emission_spectrum": {
+            "shallow": 0.2,
+            "medium": 0.2,
+            "deep": 0.1
+          }
+        }
+      ],
+      "quantitative_stats": {
+        "stress": {
+          "mean": 1,
+          "max": 1,
+          "min": 1,
+          "variance": 0
+        },
+        "emission": {
+          "mean": 0.5,
+          "max": 0.5,
+          "min": 0.5,
+          "variance": 0,
+          "spectrum": {
+            "shallow_mean": 0.2,
+            "medium_mean": 0.2,
+            "deep_mean": 0.1
+          }
+        },
+        "hotspot_count": 1,
+        "uniformity": 0.95,
+        "trap_distribution": {
+          "shallow": 30,
+          "medium": 50,
+          "deep": 20
+        },
+        "coupling_params": {
+          "stress_coupling": 0.5,
+          "ionization_threshold": 2
+        }
+      },
+      "timestamp": "2026-05-17T02:04:24.507Z"
+    }
+  ]
+}

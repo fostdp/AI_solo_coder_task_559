@@ -1,0 +1,15 @@
+{
+  "name": "triboluminescence-simulation-backend",
+  "version": "1.0.0",
+  "description": "摩擦发光材料应力光模拟后端",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "lowdb": "^6.1.1",
+    "cors": "^2.8.5"
+  }
+}
